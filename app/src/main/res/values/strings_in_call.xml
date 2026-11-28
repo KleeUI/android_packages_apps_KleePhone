@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="incall_channel_incoming">Incoming calls</string>
+    <string name="incall_channel_ongoing">Ongoing calls</string>
+    <string name="incall_incoming">Incoming call</string>
+    <string name="incall_unknown">Unknown caller</string>
+    <string name="incall_conference">Conference call</string>
+    <string name="incall_earpiece">Earpiece</string>
+    <string name="incall_speaker">Speaker</string>
+    <string name="incall_headset">Wired headset</string>
+    <string name="incall_bluetooth">Bluetooth</string>
+    <string name="incall_answer">Answer</string>
+    <string name="incall_decline">Decline</string>
+    <string name="incall_end">End call</string>
+    <string name="incall_mute">Mute</string>
+    <string name="incall_keypad">Keypad</string>
+    <string name="incall_hide_keypad">Hide keypad</string>
+    <string name="incall_audio">Audio</string>
+    <string name="incall_hold">Hold</string>
+    <string name="incall_resume">Resume</string>
+    <string name="incall_resume_with">Resume call with %1$s</string>
+    <string name="incall_on_hold">On hold</string>
+    <string name="incall_on_hold_with">On hold · %1$s</string>
+    <string name="incall_other_call">Other call · %1$s</string>
+    <string name="incall_active">In call</string>
+    <string name="incall_connecting">Connecting…</string>
+    <string name="incall_finished">Call ended</string>
+    <string name="incall_select_account">Choose SIM</string>
+    <string name="incall_account_number">SIM %1$d</string>
+    <string name="incall_send_digits">Send these digits?</string>
+    <string name="incall_continue">Send</string>
+</resources>

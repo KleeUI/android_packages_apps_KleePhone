@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">电话</string>
+    <string name="tab_contacts">联系人</string>
+    <string name="tab_favorites">收藏</string>
+    <string name="all_calls">全部通话</string>
+    <string name="missed_calls">未接来电</string>
+    <string name="no_calls">暂无通话记录</string>
+    <string name="no_missed">没有未接来电</string>
+    <string name="no_contacts">暂无联系人</string>
+    <string name="no_results">未找到联系人</string>
+    <string name="no_favorites">暂无收藏</string>
+    <string name="search_contacts">搜索 %1$d 个联系人</string>
+    <string name="my_card">我的名片</string>
+    <string name="contact_profile">查看个人联系资料</string>
+    <string name="unknown">未知号码</string>
+    <string name="yesterday">昨天</string>
+    <string name="call_phone">拨打电话</string>
+    <string name="video_call">视频通话</string>
+    <string name="message">短信</string>
+    <string name="default_phone">设为默认电话应用</string>
+    <string name="authorize">授权访问联系人和通话记录</string>
+    <string name="call_failed">无法拨打电话</string>
+    <string name="no_external_app">没有可处理此操作的应用</string>
+    <string name="keypad">拨号盘</string>
+    <string name="menu">更多选项</string>
+    <string name="back">返回</string>
+    <string name="add">添加</string>
+    <string name="edit">编辑联系人</string>
+    <string name="add_favorite">添加到收藏</string>
+    <string name="remove_favorite">取消收藏</string>
+    <string name="call_history">通话记录</string>
+    <string name="call_duration">%1$d 秒</string>
+    <string name="incoming">呼入</string>
+    <string name="outgoing">呼出</string>
+    <string name="detail">详情</string>
+</resources>

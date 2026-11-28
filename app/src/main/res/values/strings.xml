@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">Phone</string>
+    <string name="tab_contacts">Contacts</string>
+    <string name="tab_favorites">Favorites</string>
+    <string name="all_calls">All calls</string>
+    <string name="missed_calls">Missed</string>
+    <string name="no_calls">No calls yet</string>
+    <string name="no_missed">No missed calls</string>
+    <string name="no_contacts">No contacts</string>
+    <string name="no_results">No matching contacts</string>
+    <string name="no_favorites">No favorites</string>
+    <string name="search_contacts">Search %1$d contacts</string>
+    <string name="my_card">My card</string>
+    <string name="contact_profile">View your contact profile</string>
+    <string name="unknown">Unknown caller</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="call_phone">Call</string>
+    <string name="video_call">Video call</string>
+    <string name="message">Message</string>
+    <string name="default_phone">Set as default phone app</string>
+    <string name="authorize">Allow contacts and call history</string>
+    <string name="call_failed">Could not place the call</string>
+    <string name="no_external_app">No app can open this action</string>
+    <string name="keypad">Keypad</string>
+    <string name="menu">More options</string>
+    <string name="back">Back</string>
+    <string name="add">Add</string>
+    <string name="edit">Edit contact</string>
+    <string name="add_favorite">Add to favorites</string>
+    <string name="remove_favorite">Remove from favorites</string>
+    <string name="call_history">Call history</string>
+    <string name="call_duration">%1$d s</string>
+    <string name="incoming">Incoming</string>
+    <string name="outgoing">Outgoing</string>
+    <string name="detail">Details</string>
+</resources>

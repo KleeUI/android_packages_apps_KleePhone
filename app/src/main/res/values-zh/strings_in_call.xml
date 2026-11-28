@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="incall_channel_incoming">来电</string>
+    <string name="incall_channel_ongoing">正在通话</string>
+    <string name="incall_incoming">来电</string>
+    <string name="incall_unknown">未知来电</string>
+    <string name="incall_conference">会议通话</string>
+    <string name="incall_earpiece">听筒</string>
+    <string name="incall_speaker">扬声器</string>
+    <string name="incall_headset">有线耳机</string>
+    <string name="incall_bluetooth">蓝牙</string>
+    <string name="incall_answer">接听</string>
+    <string name="incall_decline">拒接</string>
+    <string name="incall_end">挂断</string>
+    <string name="incall_mute">静音</string>
+    <string name="incall_keypad">键盘</string>
+    <string name="incall_hide_keypad">收起键盘</string>
+    <string name="incall_audio">音频</string>
+    <string name="incall_hold">保持</string>
+    <string name="incall_resume">恢复</string>
+    <string name="incall_resume_with">恢复与 %1$s 的通话</string>
+    <string name="incall_on_hold">通话保持中</string>
+    <string name="incall_on_hold_with">保持中 · %1$s</string>
+    <string name="incall_other_call">另一通电话 · %1$s</string>
+    <string name="incall_active">正在通话</string>
+    <string name="incall_connecting">正在连接…</string>
+    <string name="incall_finished">通话已结束</string>
+    <string name="incall_select_account">选择 SIM 卡</string>
+    <string name="incall_account_number">SIM 卡 %1$d</string>
+    <string name="incall_send_digits">发送这些号码？</string>
+    <string name="incall_continue">发送</string>
+</resources>
