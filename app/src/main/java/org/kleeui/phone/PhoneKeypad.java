@@ -35,17 +35,19 @@ final class PhoneKeypad extends LinearLayout {
     private final TextView numberView;
     private final View callButton;
     private final View deleteButton;
+    private final int accent;
     private String number = "";
     private Runnable numberChanged;
 
     PhoneKeypad(Context context, Runnable close, Consumer<String> dial) {
         super(context);
+        accent = context.getColor(R.color.phone_accent);
         setOrientation(VERTICAL);
         setLayoutDirection(LAYOUT_DIRECTION_LTR);
         setClickable(true);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         GradientDrawable sheet = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xff191d21, 0xff1c1e22, 0xff111316});
+                new int[]{context.getColor(R.color.phone_surface), context.getColor(R.color.phone_background)});
         int radius = dp(32);
         sheet.setCornerRadii(new float[]{radius, radius, radius, radius, 0, 0, 0, 0});
         setBackground(sheet);
@@ -82,7 +84,7 @@ final class PhoneKeypad extends LinearLayout {
         LayoutParams actionsSize = new LayoutParams(LayoutParams.MATCH_PARENT, dp(54));
         actionsSize.topMargin = dp(3);
         addView(actions, actionsSize);
-        View closeButton = iconAction("keypad", R.string.keypad_close, 24, INK, false);
+        View closeButton = iconAction("keypad", R.string.keypad_close, 24, accent, false);
         closeButton.setOnClickListener(view -> close.run());
         addAction(actions, closeButton, 48);
         callButton = iconAction("phone", R.string.call_phone, 29, Color.WHITE, true);
@@ -212,7 +214,8 @@ final class PhoneKeypad extends LinearLayout {
         GradientDrawable mask = new GradientDrawable();
         mask.setColor(Color.WHITE);
         mask.setCornerRadius(radius);
-        return new RippleDrawable(ColorStateList.valueOf(0x30ffffff), fill, mask);
+        int rippleColor = Color.argb(0x30, Color.red(accent), Color.green(accent), Color.blue(accent));
+        return new RippleDrawable(ColorStateList.valueOf(rippleColor), fill, mask);
     }
 
     private int dp(float value) {

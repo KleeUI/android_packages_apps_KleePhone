@@ -60,11 +60,9 @@ import java.util.concurrent.Executors;
 
 public final class PhoneActivity extends Activity {
     private static final int GREEN = 0xff5aa654;
-    private static final int BLUE = 0xff4187ff;
     private static final int WHITE = 0xffeeeeee;
     private static final int MUTED = 0xff999999;
     private static final int RED = 0xffec635e;
-    private static final int INK = 0xff161616;
     private static final int ROLE_REQUEST = 12;
     private static final int ACCESS_REQUEST = 13;
     private static final int CALL_REQUEST = 14;
@@ -99,6 +97,7 @@ public final class PhoneActivity extends Activity {
     private boolean edgeCandidate, edgeDragging, ignoreSearch;
     private float edgeX, edgeY;
     private int tab, loadGeneration;
+    private int accent, background, surface, surfaceHigh, outline;
     private List<PhoneData.Contact> contacts = List.of();
     private List<PhoneData.Recent> recents = List.of();
     private Map<Long, String> contactSections = Map.of();
@@ -159,10 +158,15 @@ public final class PhoneActivity extends Activity {
     }
 
     private void createInterface() {
+        accent = getColor(R.color.phone_accent);
+        background = getColor(R.color.phone_background);
+        surface = getColor(R.color.phone_surface);
+        surfaceHigh = getColor(R.color.phone_surface_high);
+        outline = getColor(R.color.phone_outline);
         getWindow().setDecorFitsSystemWindows(false);
         getWindow().setNavigationBarContrastEnforced(false);
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(background);
         scene = new FrameLayout(this);
         root.addView(scene, frame(-1, -1, Gravity.FILL));
         page = new FrameLayout(this);
@@ -211,18 +215,19 @@ public final class PhoneActivity extends Activity {
 
         chrome = column();
         chrome.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xff000000, 0xfa000000, 0xe6000000, 0x00000000}));
+                new int[]{background, withAlpha(background, .98f), withAlpha(background, .9f),
+                        withAlpha(background, 0f)}));
         page.addView(chrome, frame(-1, -2, Gravity.TOP));
         LinearLayout header = row();
         header.setPadding(dp(16), 0, dp(16), 0);
         heading = label(titles[0], 25, WHITE, true);
         header.addView(heading, new LinearLayout.LayoutParams(0, -1, 1));
         heading.setGravity(Gravity.CENTER_VERTICAL);
-        IconButton add = button("add", R.string.add, INK, WHITE, 21);
+        IconButton add = button("add", R.string.add, surface, WHITE, 21);
         add.setOnClickListener(v -> editContact(null));
         header.addView(add, square(40));
         add.setVisibility(View.GONE);
-        IconButton menu = button("menu", R.string.menu, INK, WHITE, 21);
+        IconButton menu = button("menu", R.string.menu, surface, WHITE, 21);
         menu.setOnClickListener(this::showMenu);
         LinearLayout.LayoutParams menuParams = square(40);
         menuParams.leftMargin = dp(6);
@@ -234,7 +239,8 @@ public final class PhoneActivity extends Activity {
 
         View shade = new View(this);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x00000000, 0x75000000, 0xf5000000}));
+                new int[]{withAlpha(background, 0f), withAlpha(background, .46f),
+                        withAlpha(background, .96f)}));
         scene.addView(shade, frame(-1, dp(82), Gravity.BOTTOM));
         keypad = new PhoneKeypad(this, () -> closePad(true), number -> place(number, false));
         keypad.setVisibility(View.GONE);
@@ -270,18 +276,21 @@ public final class PhoneActivity extends Activity {
         FrameLayout outer = new FrameLayout(this);
         outer.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1, dp(48)));
         FrameLayout pill = new FrameLayout(this);
-        pill.setBackground(round(0xff141414, 25, 0xff282828));
+        pill.setBackground(round(surface, 25, outline));
         pill.setPadding(dp(4), dp(4), dp(4), dp(4));
         FrameLayout.LayoutParams p = frame(-1, dp(39), Gravity.TOP);
         p.setMargins(dp(16), 0, dp(16), 0);
         outer.addView(pill, p);
         View marker = new View(this);
-        marker.setBackground(round(0xff626262, 22, 0));
+        marker.setBackground(round(surfaceHigh, 22, 0));
         pill.addView(marker, frame(0, -1, Gravity.TOP | Gravity.LEFT));
         LinearLayout labels = row();
+        ColorStateList filterColors = new ColorStateList(
+                new int[][]{{android.R.attr.state_selected}, {}}, new int[]{accent, WHITE});
         for (int i = 0; i < 2; i++) {
             boolean target = i == 1;
             TextView label = label(getString(target ? R.string.missed_calls : R.string.all_calls), 13, WHITE, true);
+            label.setTextColor(filterColors);
             label.setGravity(Gravity.CENTER);
             label.setFocusable(true);
             label.setOnClickListener(v -> {
@@ -322,7 +331,7 @@ public final class PhoneActivity extends Activity {
     private View createSearch() {
         FrameLayout container = new FrameLayout(this);
         LinearLayout field = row();
-        field.setBackground(round(0xff171717, 24, 0));
+        field.setBackground(round(surface, 24, 0));
         IconButton lens = new IconButton("search", MUTED, 15);
         field.addView(lens, new LinearLayout.LayoutParams(dp(34), -1));
         search = new EditText(this);
@@ -768,7 +777,7 @@ public final class PhoneActivity extends Activity {
         String name = recent == null ? item.title : callerName(recent, contact);
         String number = recent == null ? contact.number : recent.number;
         FrameLayout panel = new FrameLayout(this);
-        panel.setBackgroundColor(Color.BLACK);
+        panel.setBackgroundColor(background);
         panel.setClickable(true);
         detail = panel;
         LinearLayout screen = column();
@@ -780,23 +789,25 @@ public final class PhoneActivity extends Activity {
         panel.addView(screen, frame(-1, -1, Gravity.FILL));
         LinearLayout top = row();
         top.setPadding(dp(16), 0, dp(16), 0);
-        IconButton back = button("back", R.string.back, INK, WHITE, 23);
+        IconButton back = button("back", R.string.back, surface, WHITE, 23);
         top.addView(back, square(40));
         back.setOnClickListener(v -> closeDetails());
         top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         if (contact != null) {
-            IconButton edit = button("edit", R.string.edit, INK, WHITE, 22);
+            IconButton edit = button("edit", R.string.edit, surface, WHITE, 22);
             edit.setOnClickListener(v -> editContact(contact));
             top.addView(edit, square(40));
             boolean[] selected = {contact.starred};
             IconButton star = button(selected[0] ? "star" : "star_outline",
-                    selected[0] ? R.string.remove_favorite : R.string.add_favorite, INK, WHITE, 23);
+                    selected[0] ? R.string.remove_favorite : R.string.add_favorite,
+                    surface, selected[0] ? accent : WHITE, 23);
             star.setOnClickListener(v -> {
                 boolean next = !selected[0];
                 changeFavorite(contact, next);
                 if (granted(Manifest.permission.WRITE_CONTACTS)) {
                     selected[0] = next;
                     star.icon = next ? "star" : "star_outline";
+                    star.tint = next ? accent : WHITE;
                     star.setContentDescription(getString(next ? R.string.remove_favorite : R.string.add_favorite));
                     star.invalidate();
                 }
@@ -849,7 +860,7 @@ public final class PhoneActivity extends Activity {
                 title.setPadding(dp(10), dp(21), 0, dp(10));
                 history.addView(title);
                 LinearLayout card = column();
-                card.setBackground(round(0xff202020, 19, 0xff4a4a4a));
+                card.setBackground(round(surface, 19, outline));
                 for (PhoneData.Recent entry : entries) {
                     String kind = getString(entry.isMissed() ? R.string.missed_calls :
                             entry.type == CallLog.Calls.OUTGOING_TYPE ? R.string.outgoing : R.string.incoming);
@@ -874,7 +885,7 @@ public final class PhoneActivity extends Activity {
     }
 
     private void detailButton(LinearLayout actions, String icon, int caption, Runnable click) {
-        IconButton control = button(icon, caption, 0xff222222, WHITE, 26);
+        IconButton control = button(icon, caption, surfaceHigh, WHITE, 26);
         LinearLayout.LayoutParams p = square(54);
         p.leftMargin = p.rightMargin = dp(15);
         actions.addView(control, p);
@@ -885,7 +896,7 @@ public final class PhoneActivity extends Activity {
         LinearLayout card = column();
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setPadding(dp(12), dp(7), dp(12), dp(7));
-        card.setBackground(ripple(round(0xff222222, 19, 0xff535353)));
+        card.setBackground(ripple(round(surface, 19, outline)));
         card.addView(label(number, 16, WHITE, false));
         if (!type.isEmpty()) card.addView(label(type, 13, MUTED, false));
         card.setOnClickListener(v -> click.run());
@@ -969,7 +980,7 @@ public final class PhoneActivity extends Activity {
 
     private View avatar(String name, Uri uri, int size) {
         FrameLayout icon = new FrameLayout(this);
-        icon.setBackground(round(0xff303030, size, 0));
+        icon.setBackground(round(surfaceHigh, size, 0));
         icon.setClipToOutline(true);
         if (name.isEmpty()) {
             icon.addView(new IconButton("person", WHITE, size * .64f), frame(-1, -1, Gravity.FILL));
@@ -1025,7 +1036,7 @@ public final class PhoneActivity extends Activity {
     private IconButton button(String icon, int description, int fill, int tint, float size) {
         IconButton button = new IconButton(icon, tint, size);
         button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55ffffff),
-                round(fill, 60, fill == GREEN ? 0 : 0xff323232), null));
+                round(fill, 60, fill == GREEN ? 0 : outline), null));
         button.setContentDescription(getString(description));
         button.setFocusable(true);
         button.setClickable(true);
@@ -1053,7 +1064,7 @@ public final class PhoneActivity extends Activity {
     private final class IconButton extends View {
         String icon;
         float morph;
-        private final int tint;
+        private int tint;
         private final int size;
         private final RectF bounds = new RectF();
 
@@ -1114,13 +1125,14 @@ public final class PhoneActivity extends Activity {
                 text.setPadding(dp(16), 0, dp(16), 0);
                 text.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1, dp(section ? 29 : 76)));
                 if (tab == 0 && !isDefault()) {
-                    text.setTextColor(BLUE);
+                    text.setTextColor(accent);
                     text.setOnClickListener(v -> requestRole());
                 } else if (tab == 0 && !granted(Manifest.permission.READ_CALL_LOG)) {
-                    text.setTextColor(BLUE);
+                    text.setTextColor(accent);
                     text.setOnClickListener(v -> requestAccess());
                 } else if (tab == 1 && !granted(Manifest.permission.READ_CONTACTS) && !section) {
                     text.setText(R.string.authorize);
+                    text.setTextColor(accent);
                     text.setOnClickListener(v -> requestAccess());
                 }
                 return text;
@@ -1133,7 +1145,7 @@ public final class PhoneActivity extends Activity {
             if (item.profile) {
                 inner.setMargins(dp(16), dp(3), dp(24), dp(12));
                 line.setPadding(dp(11), 0, dp(8), 0);
-                line.setBackground(ripple(round(0xff191919, 22, 0)));
+                line.setBackground(ripple(round(surface, 22, 0)));
             } else {
                 line.setBackground(ripple(null));
             }
@@ -1152,7 +1164,7 @@ public final class PhoneActivity extends Activity {
             name.setEllipsize(TextUtils.TruncateAt.END);
             texts.addView(name);
             if (!item.subtitle.isEmpty()) {
-                TextView subtitle = label(item.subtitle, 13, item.profile ? BLUE : MUTED, false);
+                TextView subtitle = label(item.subtitle, 13, item.profile ? accent : MUTED, false);
                 subtitle.setSingleLine(true);
                 subtitle.setEllipsize(TextUtils.TruncateAt.END);
                 LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
@@ -1166,7 +1178,7 @@ public final class PhoneActivity extends Activity {
                 line.addView(date);
             }
             if (item.call != null || tab == 2) {
-                IconButton info = new IconButton("detail", item.contact != null ? BLUE : 0xffd4d4d4, 22);
+                IconButton info = new IconButton("detail", item.contact != null ? accent : WHITE, 22);
                 info.setContentDescription(getString(R.string.detail) + " " + item.title);
                 info.setOnClickListener(v -> showDetails(item));
                 info.setFocusable(true);
@@ -1174,7 +1186,7 @@ public final class PhoneActivity extends Activity {
             }
             if (!item.profile) {
                 View separator = new View(PhoneActivity.this);
-                separator.setBackgroundColor(0xff202020);
+                separator.setBackgroundColor(withAlpha(outline, .5f));
                 FrameLayout.LayoutParams p = frame(-1, 1, Gravity.BOTTOM);
                 p.leftMargin = dp(item.call == null ? 62 : 40);
                 p.rightMargin = dp(tab == 1 ? 23 : 16);

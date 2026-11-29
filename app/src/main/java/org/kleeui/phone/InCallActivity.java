@@ -33,11 +33,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class InCallActivity extends Activity {
-    private static final int BACKGROUND = 0xff171719;
-    private static final int BUTTON = 0xff38383c;
     private static final int SUBTITLE = 0xffb9b9c0;
     private static final int RED = 0xffe34347;
     private static final int GREEN = 0xff26964f;
+    // At this luminance, black and white have equal contrast against the fill color.
+    private static final float LIGHT_FILL_LUMINANCE = .179f;
     private static final int MATCH = LinearLayout.LayoutParams.MATCH_PARENT;
     private static final int WRAP = LinearLayout.LayoutParams.WRAP_CONTENT;
     private static final PathInterpolator EASE = new PathInterpolator(.2f, .8f, .2f, 1f);
@@ -66,6 +66,8 @@ public final class InCallActivity extends Activity {
     private boolean controlsRinging;
     private boolean controlsKeypad;
     private long timerBase;
+    private int accent;
+    private int buttonSurface;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable closeCallScreen = () -> {
         if (service == null || service.primaryCall() == null) finish();
@@ -75,11 +77,13 @@ public final class InCallActivity extends Activity {
         super.onCreate(savedState);
         setShowWhenLocked(true);
         setTurnScreenOn(true);
+        accent = getColor(R.color.phone_accent);
+        buttonSurface = getColor(R.color.phone_surface_high);
         getWindow().setDecorFitsSystemWindows(false);
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
-        scroll.setBackgroundColor(BACKGROUND);
+        scroll.setBackgroundColor(getColor(R.color.phone_surface));
         body = column();
         body.setGravity(Gravity.CENTER_HORIZONTAL);
         scroll.addView(body, new ScrollView.LayoutParams(MATCH, WRAP));
@@ -146,9 +150,11 @@ public final class InCallActivity extends Activity {
         identity.setGravity(Gravity.CENTER);
         identity.setMinimumHeight(dp(170));
         body.addView(identity, new LinearLayout.LayoutParams(MATCH, WRAP, 1f));
-        avatar = label(35, Color.WHITE);
+        avatar = label(35, accent);
         avatar.setGravity(Gravity.CENTER);
-        avatar.setBackground(circle(0xff49494f));
+        GradientDrawable portraitBackground = circle(buttonSurface);
+        portraitBackground.setStroke(dp(1), getColor(R.color.phone_outline));
+        avatar.setBackground(portraitBackground);
         avatar.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         LinearLayout.LayoutParams portrait = new LinearLayout.LayoutParams(dp(92), dp(92));
         portrait.bottomMargin = dp(16);
@@ -166,7 +172,7 @@ public final class InCallActivity extends Activity {
         identity.addView(state);
         elapsed = new Chronometer(this);
         elapsed.setTextSize(16);
-        elapsed.setTextColor(SUBTITLE);
+        elapsed.setTextColor(accent);
         identity.addView(elapsed);
         secondLine = label(14, SUBTITLE);
         secondLine.setPadding(0, dp(10), 0, 0);
@@ -266,20 +272,20 @@ public final class InCallActivity extends Activity {
             if (keypadVisible) addKeypad();
             else {
                 LinearLayout options = actionRow();
-                mute = addControl(options, android.R.drawable.ic_btn_speak_now, R.string.incall_mute, BUTTON, 0,
+                mute = addControl(options, android.R.drawable.ic_btn_speak_now, R.string.incall_mute, buttonSurface, 0,
                         view -> service.setMuted(!service.muted()));
-                keypad = addControl(options, android.R.drawable.ic_dialog_dialer, R.string.incall_keypad, BUTTON, 0,
+                keypad = addControl(options, android.R.drawable.ic_dialog_dialer, R.string.incall_keypad, buttonSurface, 0,
                         view -> toggleKeypad());
                 speaker = addControl(options, android.R.drawable.ic_lock_silent_mode_off,
-                        R.string.incall_audio, BUTTON, 0, view -> selectAudio());
+                        R.string.incall_audio, buttonSurface, 0, view -> selectAudio());
                 LinearLayout holdRow = actionRow();
-                hold = addControl(holdRow, android.R.drawable.ic_media_pause, R.string.incall_hold, BUTTON, 0,
+                hold = addControl(holdRow, android.R.drawable.ic_media_pause, R.string.incall_hold, buttonSurface, 0,
                         view -> service.toggleHold(call));
                 holdLabel = (TextView) ((LinearLayout) hold.getParent()).getChildAt(1);
             }
             LinearLayout actions = actionRow();
             if (keypadVisible) addControl(actions, android.R.drawable.ic_dialog_dialer,
-                    R.string.incall_hide_keypad, BUTTON, 0, view -> toggleKeypad());
+                    R.string.incall_hide_keypad, buttonSurface, 0, view -> toggleKeypad());
             addControl(actions, android.R.drawable.sym_action_call, R.string.incall_end, RED, 136,
                     view -> service.end(call));
         }
@@ -313,8 +319,9 @@ public final class InCallActivity extends Activity {
         control.setAlpha(enabled ? 1f : .45f);
         if (control.isSelected() != selected) {
             control.setSelected(selected);
-            control.setBackground(ripple(selected ? Color.WHITE : BUTTON));
-            control.setColorFilter(selected ? BACKGROUND : Color.WHITE);
+            control.setBackground(ripple(selected ? accent : buttonSurface));
+            control.setColorFilter(selected && Color.luminance(accent) > LIGHT_FILL_LUMINANCE
+                    ? Color.BLACK : Color.WHITE);
         }
     }
 
@@ -407,7 +414,7 @@ public final class InCallActivity extends Activity {
                 char key = keys.charAt(row * 3 + col);
                 TextView button = label(23, Color.WHITE);
                 button.setText(String.valueOf(key));
-                button.setBackground(ripple(BUTTON));
+                button.setBackground(ripple(buttonSurface));
                 button.setOnClickListener(view -> {
                     if (service == null || call == null || PhoneInCallService.state(call) != Call.STATE_ACTIVE) return;
                     service.playTone(call, key);

@@ -41,7 +41,6 @@ final class PhoneDock extends ViewGroup {
     private static final String ENABLED_SETTING = "klee_liquid_glass_enabled";
     private static final String STRENGTH_SETTING = "klee_liquid_glass_strength";
     private static final String[] ICONS = {"phone", "contacts", "star"};
-    private static final int BLUE = 0xff4187ff;
     private static final int LIGHT = 0xfff3f3f3;
     private static final String REFRACTION =
             "uniform shader image;\n"
@@ -60,6 +59,10 @@ final class PhoneDock extends ViewGroup {
             + "}\n";
 
     private final float density;
+    private final int accent;
+    private final int background;
+    private final int surface;
+    private final int raisedSurface;
     private final int gutter;
     private final IntConsumer listener;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -97,6 +100,10 @@ final class PhoneDock extends ViewGroup {
     PhoneDock(Context context, String[] labels, IntConsumer listener) {
         super(context);
         this.listener = listener;
+        accent = context.getColor(R.color.phone_accent);
+        background = context.getColor(R.color.phone_background);
+        surface = context.getColor(R.color.phone_surface);
+        raisedSurface = context.getColor(R.color.phone_surface_high);
         density = getResources().getDisplayMetrics().density;
         gutter = Math.round(dp(16));
         setLayoutDirection(LAYOUT_DIRECTION_LTR);
@@ -215,8 +222,8 @@ final class PhoneDock extends ViewGroup {
         float width = getWidth();
         float height = getHeight();
         if (width <= 0 || height <= 0) return;
-        int top = strong ? 0x95292929 : 0xc3252525;
-        int bottom = strong ? 0xab171717 : 0xd9161616;
+        int top = withAlpha(raisedSurface, strong ? 0x95 : 0xc3);
+        int bottom = withAlpha(surface, strong ? 0xab : 0xd9);
         baseShade = new LinearGradient(0f, 0f, 0f, height, top, bottom, Shader.TileMode.CLAMP);
         borderShade = new LinearGradient(0, 0, width, height, strong
                 ? new int[]{0xa0ffffff, 0x26ffffff, 0x6cffffff}
@@ -243,7 +250,7 @@ final class PhoneDock extends ViewGroup {
         boolean firstSample = !sample.hasDisplayList();
         RecordingCanvas canvas = sample.beginRecording();
         try {
-            canvas.drawColor(Color.BLACK);
+            canvas.drawColor(background);
             canvas.translate(sourceOrigin[0] - dockOrigin[0] + gutter,
                     sourceOrigin[1] - dockOrigin[1] + gutter);
             canvas.clipRect(0, 0, backdrop.getWidth(), backdrop.getHeight());
@@ -286,7 +293,7 @@ final class PhoneDock extends ViewGroup {
         }
 
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(live ? Color.WHITE : 0xff171717);
+        paint.setColor(live ? Color.WHITE : surface);
         paint.setShader(live ? baseShade : null);
         canvas.drawRoundRect(capsule, radius, radius, paint);
         paint.setShader(null);
@@ -295,7 +302,7 @@ final class PhoneDock extends ViewGroup {
         float width = getWidth() / (float) getChildCount() - dp(8) + pressureWidth;
         float inset = dp(4f - 1.2f * pressure);
         highlight.set(spotlightX - width / 2f, inset, spotlightX + width / 2f, capsule.bottom - inset);
-        paint.setColor(Color.argb((int) (8 + pressure * (glass ? 14 : 11)), 255, 255, 255));
+        paint.setColor(withAlpha(accent, (int) (12 + pressure * (glass ? 19 : 13))));
         float rounding = highlight.height() / 2f;
         canvas.drawRoundRect(highlight, rounding, rounding, paint);
         if (glass && pressure > 0f) {
@@ -414,6 +421,10 @@ final class PhoneDock extends ViewGroup {
         return density * size;
     }
 
+    private static int withAlpha(int color, int alpha) {
+        return Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color));
+    }
+
     private final class Tab extends View {
         private final String label;
         private final String icon;
@@ -440,7 +451,7 @@ final class PhoneDock extends ViewGroup {
         }
 
         @Override protected void onDraw(Canvas canvas) {
-            int color = isSelected() ? BLUE : LIGHT;
+            int color = isSelected() ? accent : LIGHT;
             PhoneIcon.draw(canvas, icon, iconBounds, color);
             text.setColor(color);
             canvas.drawText(visibleLabel, 0, visibleLabel.length(), iconBounds.centerX(),
