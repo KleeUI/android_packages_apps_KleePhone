@@ -67,6 +67,9 @@ public final class PhoneActivity extends Activity {
     private static final int ACCESS_REQUEST = 13;
     private static final int CALL_REQUEST = 14;
     private static final int STAR_REQUEST = 15;
+    private static final int EDITOR_ACCESS_REQUEST = 16;
+    private static final int EDITOR_REQUEST = 17;
+    private static final String STATE_PENDING_EDITOR = "pendingContactEditor";
     private static final PathInterpolator EASE = new PathInterpolator(.2f, .74f, .2f, 1);
     private final String[] titles = new String[3];
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -103,6 +106,7 @@ public final class PhoneActivity extends Activity {
     private Map<Long, String> contactSections = Map.of();
     private PhoneData.Contact pendingStar;
     private boolean pendingStarValue;
+    private Intent pendingEditor;
     private String pendingNumber;
     private boolean pendingVideo;
     private android.animation.ValueAnimator dialIconAnimation;
@@ -114,6 +118,7 @@ public final class PhoneActivity extends Activity {
         titles[2] = getString(R.string.tab_favorites);
         createInterface();
         if (state != null) {
+            pendingEditor = state.getParcelable(STATE_PENDING_EDITOR);
             missed = state.getBoolean("missed");
             selectTab(state.getInt("tab"), false);
             keypad.setNumber(state.getString("number", ""));
@@ -135,6 +140,7 @@ public final class PhoneActivity extends Activity {
         state.putBoolean("missed", missed);
         state.putBoolean("pad", padOpen);
         state.putString("number", keypad.getNumber());
+        state.putParcelable(STATE_PENDING_EDITOR, pendingEditor);
     }
 
     @Override protected void onStart() {
@@ -224,7 +230,7 @@ public final class PhoneActivity extends Activity {
         header.addView(heading, new LinearLayout.LayoutParams(0, -1, 1));
         heading.setGravity(Gravity.CENTER_VERTICAL);
         IconButton add = button("add", R.string.add, surface, WHITE, 21);
-        add.setOnClickListener(v -> editContact(null));
+        add.setOnClickListener(v -> openContactEditor(false, null));
         header.addView(add, square(40));
         add.setVisibility(View.GONE);
         IconButton menu = button("menu", R.string.menu, surface, WHITE, 21);
@@ -703,6 +709,7 @@ public final class PhoneActivity extends Activity {
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
         if (code == ROLE_REQUEST && result == RESULT_OK) requestAccess();
+        if (code == EDITOR_REQUEST && result == RESULT_OK) closeDetails();
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
@@ -717,7 +724,19 @@ public final class PhoneActivity extends Activity {
             pendingStar = null;
             if (contact != null && granted(Manifest.permission.WRITE_CONTACTS)) changeFavorite(contact, pendingStarValue);
         }
-        if (code == ACCESS_REQUEST) {
+        if (code == EDITOR_ACCESS_REQUEST) {
+            Intent editor = pendingEditor;
+            pendingEditor = null;
+            if (editor != null && granted(Manifest.permission.READ_CONTACTS)
+                    && granted(Manifest.permission.WRITE_CONTACTS)) {
+                startActivityForResult(editor, EDITOR_REQUEST);
+                return;
+            }
+            if (editor != null) {
+                Toast.makeText(this, R.string.contact_editor_permission, Toast.LENGTH_SHORT).show();
+            }
+        }
+        if (code == ACCESS_REQUEST || code == EDITOR_ACCESS_REQUEST) {
             if (watching) getContentResolver().unregisterContentObserver(observer);
             watching = false;
             registerObservers();
@@ -744,9 +763,39 @@ public final class PhoneActivity extends Activity {
     }
 
     private void editContact(PhoneData.Contact contact) {
-        Intent edit = contact == null ? new Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
-                : new Intent(Intent.ACTION_EDIT, contact.lookupUri);
-        external(edit);
+        external(new Intent(Intent.ACTION_EDIT, contact.lookupUri));
+    }
+
+    private void openContactEditor(boolean profile, String number) {
+        if (pendingEditor != null) return;
+        Intent editor = new Intent(this, ContactEditorActivity.class)
+                .putExtra(ContactEditorActivity.EXTRA_PROFILE, profile);
+        if (!TextUtils.isEmpty(number)) editor.putExtra(ContactsContract.Intents.Insert.PHONE, number);
+
+        ArrayList<String> permissions = new ArrayList<>();
+        if (!granted(Manifest.permission.READ_CONTACTS)) permissions.add(Manifest.permission.READ_CONTACTS);
+        if (!granted(Manifest.permission.WRITE_CONTACTS)) permissions.add(Manifest.permission.WRITE_CONTACTS);
+        if (permissions.isEmpty()) {
+            startActivityForResult(editor, EDITOR_REQUEST);
+        } else {
+            pendingEditor = editor;
+            requestPermissions(permissions.toArray(new String[0]), EDITOR_ACCESS_REQUEST);
+        }
+    }
+
+    private void showAddContactOptions(View anchor, String number) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(R.string.contact_create).setOnMenuItemClickListener(item -> {
+            openContactEditor(false, number);
+            return true;
+        });
+        menu.getMenu().add(R.string.contact_add_existing).setOnMenuItemClickListener(item -> {
+            external(new Intent(Intent.ACTION_INSERT_OR_EDIT)
+                    .setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
+                    .putExtra(ContactsContract.Intents.Insert.PHONE, number));
+            return true;
+        });
+        menu.show();
     }
 
     private void external(Intent intent) {
@@ -815,6 +864,10 @@ public final class PhoneActivity extends Activity {
             LinearLayout.LayoutParams p = square(40);
             p.leftMargin = dp(8);
             top.addView(star, p);
+        } else if (recent != null && recent.canDial()) {
+            IconButton add = button("add", R.string.add, surface, WHITE, 21);
+            add.setOnClickListener(v -> showAddContactOptions(v, number));
+            top.addView(add, square(40));
         }
         screen.addView(top, new LinearLayout.LayoutParams(-1, dp(56)));
         ScrollView scroll = new ScrollView(this);
@@ -1193,7 +1246,7 @@ public final class PhoneActivity extends Activity {
                 outer.addView(separator, p);
             }
             line.setOnClickListener(v -> {
-                if (item.profile) external(new Intent(Intent.ACTION_VIEW, ContactsContract.Profile.CONTENT_URI));
+                if (item.profile) openContactEditor(true, null);
                 else if (item.call != null && item.call.canDial()) place(item.call.number, false);
                 else showDetails(item);
             });
